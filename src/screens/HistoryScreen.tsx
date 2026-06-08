@@ -20,6 +20,7 @@ import { useFastingData } from '../hooks/useFastingData';
 import { COLORS } from '../constants/colors';
 import { FastingRecord, FastingGoal } from '../types';
 import { formatHours } from '../utils/calculations';
+import { exportRecordsToExcel } from '../utils/exportExcel';
 
 const GOAL_OPTS: FastingGoal[] = [12, 14, 16, 18, 20, 24];
 
@@ -164,7 +165,16 @@ export default function HistoryScreen() {
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.header}>
           <Text style={styles.title}>历史记录</Text>
-          <Text style={styles.count}>{records.length} 条</Text>
+          <View style={styles.headerRight}>
+            <Text style={styles.count}>{records.length} 条</Text>
+            <TouchableOpacity
+              onPress={() => exportRecordsToExcel(records).catch(e => Alert.alert('导出失败', e.message))}
+              disabled={records.length === 0}
+              hitSlop={10}
+            >
+              <Ionicons name="share-outline" size={20} color={records.length > 0 ? COLORS.textSecondary : COLORS.textTertiary} />
+            </TouchableOpacity>
+          </View>
         </View>
         {records.length === 0 ? (
           <View style={styles.empty}>
@@ -295,6 +305,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 12 },
   title: { fontSize: 22, fontWeight: '600', color: COLORS.textPrimary },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   count: { fontSize: 14, color: COLORS.textTertiary },
   list: { paddingHorizontal: 20, paddingBottom: 100 },
   groupTitle: { fontSize: 12, color: COLORS.textTertiary, fontWeight: '600', letterSpacing: 0.5, marginTop: 20, marginBottom: 8 },
