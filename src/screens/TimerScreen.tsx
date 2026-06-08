@@ -168,7 +168,7 @@ export default function TimerScreen() {
                 <DateTimePicker
                   value={selectedStart}
                   mode="time"
-                  display="compact"
+                  display={Platform.OS === 'ios' ? 'compact' : 'default'}
                   themeVariant="dark"
                   maximumDate={new Date()}
                   minimumDate={new Date(new Date().setHours(0, 0, 0, 0))}

@@ -53,7 +53,7 @@ export function useTimer(): UseTimerReturn {
     startTimeRef.current = now;
     setIsRunning(true);
     setStartTime(now);
-    setElapsed(Date.now() - now);
+    setElapsed(Math.max(0, Date.now() - now));
     await saveTimerState({ isRunning: true, startTime: now, goalHours });
   }, [goalHours]);
 
