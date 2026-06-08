@@ -7,7 +7,7 @@ export interface UseTimerReturn {
   startTime: number | null;
   elapsed: number;
   goalHours: FastingGoal;
-  start: () => Promise<void>;
+  start: (customStartTime?: number) => Promise<void>;
   stop: () => Promise<{ startTime: number; endTime: number; goalHours: FastingGoal } | null>;
   setGoal: (h: FastingGoal) => Promise<void>;
 }
@@ -48,12 +48,12 @@ export function useTimer(): UseTimerReturn {
     };
   }, [isRunning]);
 
-  const start = useCallback(async () => {
-    const now = Date.now();
+  const start = useCallback(async (customStartTime?: number) => {
+    const now = customStartTime ?? Date.now();
     startTimeRef.current = now;
     setIsRunning(true);
     setStartTime(now);
-    setElapsed(0);
+    setElapsed(Date.now() - now);
     await saveTimerState({ isRunning: true, startTime: now, goalHours });
   }, [goalHours]);
 

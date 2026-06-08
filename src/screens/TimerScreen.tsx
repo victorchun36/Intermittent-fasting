@@ -8,7 +8,9 @@ import {
   Pressable,
   Alert,
   ScrollView,
+  Platform,
 } from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -40,6 +42,7 @@ export default function TimerScreen() {
   const { isRunning, elapsed, goalHours, start, stop, setGoal } = useTimer();
   const { addRecord } = useFastingData();
   const [showPicker, setShowPicker] = useState(false);
+  const [selectedStart, setSelectedStart] = useState(new Date());
 
   const progress = goalHours > 0 ? elapsed / (goalHours * 3600000) : 0;
   const elapsedH = elapsed / 3600000;
@@ -69,7 +72,7 @@ export default function TimerScreen() {
         },
       ]);
     } else {
-      await start();
+      await start(Math.min(selectedStart.getTime(), Date.now()));
     }
   };
 
@@ -159,6 +162,20 @@ export default function TimerScreen() {
 
           {/* CTA button */}
           <View style={styles.btnWrap}>
+            {!isRunning && (
+              <View style={styles.startTimeRow}>
+                <Text style={styles.startTimeLabel}>开始时间</Text>
+                <DateTimePicker
+                  value={selectedStart}
+                  mode="time"
+                  display="compact"
+                  themeVariant="dark"
+                  maximumDate={new Date()}
+                  minimumDate={new Date(new Date().setHours(0, 0, 0, 0))}
+                  onChange={(_, date) => date && setSelectedStart(date)}
+                />
+              </View>
+            )}
             {isRunning ? (
               <TouchableOpacity style={styles.stopBtn} onPress={handleToggle} activeOpacity={0.75}>
                 <Ionicons name="stop-circle-outline" size={22} color={COLORS.danger} />
@@ -244,6 +261,8 @@ const styles = StyleSheet.create({
   timelineLabel: { fontSize: 11, fontWeight: '600' },
   timelineName: { fontSize: 9, textAlign: 'center' },
   btnWrap: { marginTop: 24 },
+  startTimeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4, marginBottom: 12 },
+  startTimeLabel: { fontSize: 14, color: COLORS.textSecondary },
   startGrad: { borderRadius: 16 },
   startBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingVertical: 18 },
   stopBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingVertical: 18, borderRadius: 16, borderWidth: 1.5, borderColor: COLORS.danger + '60', backgroundColor: COLORS.dangerDim },
